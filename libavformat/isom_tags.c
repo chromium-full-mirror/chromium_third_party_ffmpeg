@@ -156,6 +156,13 @@ const AVCodecTag ff_codec_movvideo_tags[] = {
     { AV_CODEC_ID_VP9,  MKTAG('v', 'p', '0', '9') }, /* VP9 */
     { AV_CODEC_ID_AV1,  MKTAG('a', 'v', '0', '1') }, /* AV1 */
     { AV_CODEC_ID_AV1,  MKTAG('d', 'a', 'v', '1') }, /* AV1-related Dolby Vision */
+    { AV_CODEC_ID_AV2,  MKTAG('a', 'v', '2', 'E') }, /* AV2 out-of-band */
+    { AV_CODEC_ID_AV2,  MKTAG('a', 'v', '2', 'e') }, /* AV2 in-band */
+    { AV_CODEC_ID_AV2,  MKTAG('a', 'v', '0', '2') }, /* AV2 legacy */
+    { AV_CODEC_ID_AV2,  MKTAG('A', 'V', '0', '2') },
+    { AV_CODEC_ID_AV2,  MKTAG('a', 'v', '2', '0') },
+    { AV_CODEC_ID_AV2,  MKTAG('A', 'V', '2', '0') },
+    { AV_CODEC_ID_AV2,  MKTAG('a', 'v', 'o', '2') },
 
     { AV_CODEC_ID_MPEG1VIDEO, MKTAG('m', '1', 'v', ' ') },
     { AV_CODEC_ID_MPEG1VIDEO, MKTAG('m', '1', 'v', '1') }, /* Apple MPEG-1 Camcorder */

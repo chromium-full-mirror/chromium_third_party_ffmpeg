@@ -3309,6 +3309,7 @@ static int mov_finalize_stsd_codec(MOVContext *c, AVIOContext *pb,
     case AV_CODEC_ID_EVC:
     case AV_CODEC_ID_LCEVC:
     case AV_CODEC_ID_AV1:
+    case AV_CODEC_ID_AV2:
         /* field_order detection of H264 requires parsing */
     case AV_CODEC_ID_H264:
         sti->need_parsing = AVSTREAM_PARSE_HEADERS;
@@ -10147,6 +10148,8 @@ static const MOVParseTableEntry mov_default_parse_table[] = {
 { MKTAG('A','R','E','S'), mov_read_ares },
 { MKTAG('a','v','s','s'), mov_read_avss },
 { MKTAG('a','v','1','C'), mov_read_glbl },
+{ MKTAG('a','v','2','C'), mov_read_glbl },
+{ MKTAG('a','v','2','c'), mov_read_glbl },
 { MKTAG('c','h','p','l'), mov_read_chpl },
 { MKTAG('c','o','6','4'), mov_read_stco },
 { MKTAG('c','o','l','r'), mov_read_colr },

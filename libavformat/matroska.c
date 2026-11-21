@@ -78,6 +78,8 @@ const CodecTags ff_mkv_codec_tags[]={
     {"S_ARIBSUB"        , AV_CODEC_ID_ARIB_CAPTION},
 
     {"V_AV1"            , AV_CODEC_ID_AV1},
+    {"V_AV2"            , AV_CODEC_ID_AV2},
+    {"V_AV02"           , AV_CODEC_ID_AV2},
     {"V_AVS2"           , AV_CODEC_ID_AVS2},
     {"V_AVS3"           , AV_CODEC_ID_AVS3},
     {"V_DIRAC"          , AV_CODEC_ID_DIRAC},
@@ -111,6 +113,8 @@ const CodecTags ff_webm_codec_tags[] = {
     {"V_VP8"            , AV_CODEC_ID_VP8},
     {"V_VP9"            , AV_CODEC_ID_VP9},
     {"V_AV1"            , AV_CODEC_ID_AV1},
+    {"V_AV2"            , AV_CODEC_ID_AV2},
+    {"V_AV02"           , AV_CODEC_ID_AV2},
 
     {"A_VORBIS"         , AV_CODEC_ID_VORBIS},
     {"A_OPUS"           , AV_CODEC_ID_OPUS},
