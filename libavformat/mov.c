@@ -210,6 +210,23 @@ static HEIFItem *get_heif_item(MOVContext *c, unsigned id)
 }
 
 /**
+ * Get the stream of the trak currently being parsed.
+ * Returns NULL when not inside a trak or while parsing HEIF item properties.
+ */
+static AVStream *get_curr_trak_st(MOVContext *c)
+{
+    if (c->fc->nb_streams < 1)
+        return NULL;
+
+    if (c->trak_index < 0 || c->in_iprp) {
+        av_log(c->fc, AV_LOG_WARNING, "Sample description atom outside TRAK\n");
+        return NULL;
+    }
+
+    return c->fc->streams[c->fc->nb_streams-1];
+}
+
+/**
  * Get the current stream in the parsing process. This can either be the
  * stream of the trak being parsed, or the stream referenced by an item.
  * Returns NULL when neither a trak nor an item is being parsed.
@@ -222,13 +239,8 @@ static AVStream *get_curr_st(MOVContext *c)
     if (c->fc->nb_streams < 1)
         return NULL;
 
-    if (c->cur_item_id == -1) {
-        if (c->trak_index < 0) {
-            av_log(c->fc, AV_LOG_WARNING, "Sample description atom outside TRAK\n");
-            return NULL;
-        }
-        return c->fc->streams[c->fc->nb_streams-1];
-    }
+    if (!c->in_iprp)
+        return get_curr_trak_st(c);
 
     item = get_heif_item(c, c->cur_item_id);
     if (item)
@@ -870,7 +882,7 @@ static int mov_read_hdlr(MOVContext *c, AVIOContext *pb, MOVAtom atom)
 
 static int mov_read_esds(MOVContext *c, AVIOContext *pb, MOVAtom atom)
 {
-    if (!get_curr_st(c))
+    if (!get_curr_trak_st(c))
         return 0;
     return ff_mov_read_esds(c->fc, pb);
 }
@@ -927,7 +939,7 @@ static int mov_read_iacb(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     int nb_frames, disposition;
     int version, ret;
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
 
@@ -1363,7 +1375,7 @@ static int mov_read_wfex(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     AVStream *st;
     int ret;
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
 
@@ -1383,7 +1395,7 @@ static int mov_read_clap(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     AVRational pc_x, pc_y;
     uint64_t top, bottom, left, right;
 
-    item = get_heif_item(c, c->cur_item_id);
+    item = c->in_iprp ? get_heif_item(c, c->cur_item_id) : NULL;
     st = get_curr_st(c);
     if (!st)
         return 0;
@@ -2098,7 +2110,7 @@ static int mov_read_mvhd(MOVContext *c, AVIOContext *pb, MOVAtom atom)
 
 static void set_curr_stream_little_endian(MOVContext *c)
 {
-    AVStream *st = get_curr_st(c);
+    AVStream *st = get_curr_trak_st(c);
 
     if (!st)
         return;
@@ -2160,7 +2172,7 @@ static int mov_read_pcmc(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     format_flags = avio_r8(pb);
     pcm_sample_size = avio_r8(pb);
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
     sc = st->priv_data;
@@ -2219,7 +2231,7 @@ static int mov_read_colr(MOVContext *c, AVIOContext *pb, MOVAtom atom)
 
     st = get_curr_st(c);
     if (!st) {
-        item = get_heif_item(c, c->cur_item_id);
+        item = c->in_iprp ? get_heif_item(c, c->cur_item_id) : NULL;
         if (!item)
             return 0;
     }
@@ -2734,7 +2746,7 @@ static int mov_read_cdsc_rndr(MOVContext* c, AVIOContext* pb, MOVAtom atom)
     if (atom.size < 4)
         return AVERROR_INVALIDDATA;
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
     sc = st->priv_data;
@@ -3373,8 +3385,9 @@ int ff_mov_read_stsd_entries(MOVContext *c, AVIOContext *pb, int entries)
     MOVStreamContext *sc;
     int pseudo_stream_id;
 
-    av_assert0 (c->fc->nb_streams >= 1);
-    st = c->fc->streams[c->fc->nb_streams-1];
+    st = get_curr_trak_st(c);
+    if (!st)
+        return 0;
     sc = st->priv_data;
 
     for (pseudo_stream_id = 0;
@@ -3474,7 +3487,7 @@ static int mov_read_stsd(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     MOVStreamContext *sc;
     int ret, entries;
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
     sc = st->priv_data;
@@ -7944,7 +7957,7 @@ static int mov_read_frma(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     enum AVCodecID id;
     AVStream *st;
 
-    st = get_curr_st(c);
+    st = get_curr_trak_st(c);
     if (!st)
         return 0;
     sc = st->priv_data;
@@ -9897,6 +9910,9 @@ static int mov_read_ispe(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     HEIFItem *item;
     uint32_t width, height;
 
+    if (!c->in_iprp)
+        return 0;
+
     avio_r8(pb);  /* version */
     avio_rb24(pb);  /* flags */
     width  = avio_rb32(pb);
@@ -9925,6 +9941,9 @@ static int mov_read_irot(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     HEIFItem *item;
     int angle;
 
+    if (!c->in_iprp)
+        return 0;
+
     angle = avio_r8(pb) & 0x3;
 
     av_log(c->fc, AV_LOG_TRACE, "irot: item_id %d, angle %u\n",
@@ -9944,6 +9963,9 @@ static int mov_read_imir(MOVContext *c, AVIOContext *pb, MOVAtom atom)
 {
     HEIFItem *item;
     int axis;
+
+    if (!c->in_iprp)
+        return 0;
 
     axis = avio_r8(pb) & 0x1;
 
@@ -9972,7 +9994,13 @@ static int mov_read_iprp(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     unsigned count;
     int nb_atoms = 0;
     int version, flags;
+    int prev_item_id = c->cur_item_id;
     int ret;
+
+    if (c->found_iprp || c->trak_index >= 0 || c->in_iprp) {
+        av_log(c->fc, AV_LOG_WARNING, "Ignoring iprp box\n");
+        return 0;
+    }
 
     a.size = avio_rb32(pb);
     a.type = avio_rl32(pb);
@@ -9980,6 +10008,7 @@ static int mov_read_iprp(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     if (a.size < 8 || a.type != MKTAG('i','p','c','o'))
         return AVERROR_INVALIDDATA;
 
+    c->in_iprp = 1;
     a.size -= 8;
     while (a.size >= 8) {
         MOVAtoms *ref = av_dynarray2_add((void**)&atoms, &nb_atoms, sizeof(MOVAtoms), NULL);
@@ -10060,9 +10089,11 @@ static int mov_read_iprp(MOVContext *c, AVIOContext *pb, MOVAtom atom)
         }
     }
 
+    c->found_iprp = 1;
     ret = 0;
 fail:
-    c->cur_item_id = -1;
+    c->in_iprp = 0;
+    c->cur_item_id = prev_item_id;
     for (int i = 0; i < nb_atoms; i++)
         av_free(atoms[i].data);
     av_free(atoms);
@@ -11739,6 +11770,7 @@ static int mov_read_header(AVFormatContext *s)
     mov->trak_index = -1;
     mov->primary_item_id = -1;
     mov->cur_item_id = -1;
+    mov->in_iprp = 0;
     /* .mov and .mp4 aren't streamable anyway (only progressive download if moov is before mdat) */
     if (pb->seekable & AVIO_SEEKABLE_NORMAL)
         atom.size = avio_size(pb);
@@ -11766,10 +11798,10 @@ static int mov_read_header(AVFormatContext *s)
         if (err < 0)
             return err;
     }
-    // prevent iloc and iinf boxes from being parsed while reading packets.
+    // prevent iloc, iinf, and iprp boxes from being parsed while reading packets.
     // this is needed because an iinf box may have been parsed but ignored
     // for having old infe boxes which create no streams.
-    mov->found_iloc = mov->found_iinf = 1;
+    mov->found_iloc = mov->found_iinf = mov->found_iprp = 1;
 
     if (pb->seekable & AVIO_SEEKABLE_NORMAL) {
         if (mov->nb_chapter_tracks > 0 && !mov->ignore_chapters)

@@ -330,6 +330,7 @@ typedef struct MOVContext {
     int found_moov;       ///< 'moov' atom has been found
     int found_iloc;       ///< 'iloc' atom has been found
     int found_iinf;       ///< 'iinf' atom has been found
+    int found_iprp;       ///< 'iprp' atom has been found
     int found_mdat;       ///< 'mdat' atom has been found
     int found_hdlr_mdta;  ///< 'hdlr' atom with type 'mdta' has been found
     int trak_index;       ///< Index of the current 'trak'
@@ -383,6 +384,7 @@ typedef struct MOVContext {
     uint32_t max_stts_delta;
     int primary_item_id;
     int cur_item_id;
+    int in_iprp;          ///< currently parsing HEIF item properties
     HEIFItem **heif_item;
     int nb_heif_item;
     HEIFGrid *heif_grid;
