@@ -33,28 +33,18 @@ ffmpeg_c_deps += [
   "libavcodec/aarch64/h264qpel_neon.S",
   "libavcodec/aarch64/hpeldsp_neon.S",
   "libavcodec/aarch64/sbrdsp_neon.S",
-  "libavcodec/aarch64/vorbisdsp_init.c",
-  "libavcodec/aarch64/vorbisdsp_neon.S",
   "libavcodec/bswapdsp.c",
-  "libavcodec/flacdsp.c",
-  "libavcodec/mpegaudiodsp.c",
-  "libavcodec/parser.c",
   "libavcodec/riscv/videodsp.S",
   "libavcodec/riscv/videodsp_init.c",
   "libavcodec/videodsp.c",
-  "libavcodec/vorbisdsp.c",
   "libavcodec/x86/aacpsdsp_init.c",
   "libavcodec/x86/bswapdsp_init.c",
-  "libavcodec/x86/flacdsp_init.c",
   "libavcodec/x86/h264_intrapred_init.c",
   "libavcodec/x86/h264dsp_init.c",
   "libavcodec/x86/sbrdsp_init.c",
   "libavcodec/x86/videodsp_init.c",
-  "libavcodec/x86/vorbisdsp_init.c",
   "libavformat/aacdec.c",
-  "libavformat/flacdec.c",
   "libavformat/options.c",
-  "libavformat/pcm.c",
   "libavformat/utils.c",
   "libavformat/version.c",
   "libavutil/aarch64/cpu.c",
@@ -93,10 +83,6 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavcodec/ac3_parser.c",
     "libavcodec/adts_parser.c",
     "libavcodec/allcodecs.c",
-    "libavcodec/autorename_libavcodec_flacdsp.c",
-    "libavcodec/autorename_libavcodec_mpegaudiodsp.c",
-    "libavcodec/autorename_libavcodec_parser.c",
-    "libavcodec/autorename_libavcodec_vorbisdsp.c",
     "libavcodec/avcodec.c",
     "libavcodec/avdct.c",
     "libavcodec/bitstream.c",
@@ -110,8 +96,6 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavcodec/codec_desc.c",
     "libavcodec/codec_par.c",
     "libavcodec/d3d11va.c",
-    "libavcodec/dct32_fixed.c",
-    "libavcodec/dct32_float.c",
     "libavcodec/decode.c",
     "libavcodec/dirac.c",
     "libavcodec/dv_profile.c",
@@ -120,37 +104,24 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavcodec/flac.c",
     "libavcodec/flac_parser.c",
     "libavcodec/flacdata.c",
-    "libavcodec/flacdec.c",
     "libavcodec/get_buffer.c",
     "libavcodec/golomb.c",
     "libavcodec/h2645_parse.c",
     "libavcodec/imgconvert.c",
     "libavcodec/jni.c",
     "libavcodec/lcevctab.c",
-    "libavcodec/libopus.c",
-    "libavcodec/libopusdec.c",
     "libavcodec/mathtables.c",
     "libavcodec/mediacodec.c",
     "libavcodec/mpeg12framerate.c",
     "libavcodec/mpeg4audio.c",
     "libavcodec/mpeg4audio_sample_rates.c",
-    "libavcodec/mpegaudio.c",
     "libavcodec/mpegaudio_parser.c",
-    "libavcodec/mpegaudiodata.c",
-    "libavcodec/mpegaudiodec_common.c",
-    "libavcodec/mpegaudiodec_fixed.c",
     "libavcodec/mpegaudiodecheader.c",
-    "libavcodec/mpegaudiodsp_data.c",
-    "libavcodec/mpegaudiodsp_fixed.c",
-    "libavcodec/mpegaudiodsp_float.c",
     "libavcodec/mpegaudiotabs.c",
     "libavcodec/options.c",
-    "libavcodec/opus/frame_duration_tab.c",
-    "libavcodec/opus/parse.c",
-    "libavcodec/opus/parser.c",
     "libavcodec/packet.c",
+    "libavcodec/parser.c",
     "libavcodec/parsers.c",
-    "libavcodec/pcm.c",
     "libavcodec/profiles.c",
     "libavcodec/pthread.c",
     "libavcodec/pthread_frame.c",
@@ -163,16 +134,11 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavcodec/utils.c",
     "libavcodec/version.c",
     "libavcodec/vlc.c",
-    "libavcodec/vorbis.c",
-    "libavcodec/vorbis_data.c",
     "libavcodec/vorbis_parser.c",
-    "libavcodec/vorbisdec.c",
     "libavcodec/vp9_parser.c",
     "libavcodec/xiph.c",
     "libavformat/allformats.c",
-    "libavformat/autorename_libavformat_flacdec.c",
     "libavformat/autorename_libavformat_options.c",
-    "libavformat/autorename_libavformat_pcm.c",
     "libavformat/autorename_libavformat_utils.c",
     "libavformat/autorename_libavformat_version.c",
     "libavformat/av1.c",
@@ -188,6 +154,7 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavformat/dv.c",
     "libavformat/dvdclut.c",
     "libavformat/flac_picture.c",
+    "libavformat/flacdec.c",
     "libavformat/format.c",
     "libavformat/id3v1.c",
     "libavformat/id3v2.c",
@@ -213,6 +180,7 @@ if (current_cpu == "arm64" || current_cpu == "arm64e" || current_cpu == "x64" ||
     "libavformat/oggparsevp8.c",
     "libavformat/os_support.c",
     "libavformat/packet_list.c",
+    "libavformat/pcm.c",
     "libavformat/protocols.c",
     "libavformat/qtpalette.c",
     "libavformat/rawdec.c",
@@ -450,34 +418,6 @@ if (use_linux_config && current_cpu == "riscv64" &&
   ]
 }
 
-if (current_cpu == "x64" || (is_win && current_cpu == "x86") ||
-    (use_linux_config && current_cpu == "x86")) {
-  ffmpeg_c_sources += [
-    "libavcodec/x86/autorename_libavcodec_x86_flacdsp_init.c",
-    "libavcodec/x86/autorename_libavcodec_x86_vorbisdsp_init.c",
-    "libavutil/x86/autorename_libavutil_x86_aes_init.c",
-    "libavutil/x86/autorename_libavutil_x86_fixed_dsp_init.c",
-    "libavutil/x86/autorename_libavutil_x86_float_dsp_init.c",
-    "libavutil/x86/autorename_libavutil_x86_lls_init.c",
-    "libavutil/x86/autorename_libavutil_x86_tx_float_init.c",
-    "libavutil/x86/imgutils_init.c",
-  ]
-  ffmpeg_asm_sources += [
-    "libavcodec/x86/dct32.asm",
-    "libavcodec/x86/flacdsp.asm",
-    "libavcodec/x86/imdct36.asm",
-    "libavcodec/x86/vorbisdsp.asm",
-    "libavutil/x86/autorename_libavutil_x86_aes.asm",
-    "libavutil/x86/autorename_libavutil_x86_crc.asm",
-    "libavutil/x86/cpuid.asm",
-    "libavutil/x86/fixed_dsp.asm",
-    "libavutil/x86/float_dsp.asm",
-    "libavutil/x86/imgutils.asm",
-    "libavutil/x86/lls.asm",
-    "libavutil/x86/tx_float.asm",
-  ]
-}
-
 if ((current_cpu == "arm64" || current_cpu == "arm64e") &&
     ffmpeg_branding == "Chrome") {
   ffmpeg_c_sources += [
@@ -502,25 +442,25 @@ if ((current_cpu == "arm64" || current_cpu == "arm64e") &&
   ]
 }
 
-if (current_cpu == "arm64" || current_cpu == "arm64e") {
+if (current_cpu == "x64" || (is_win && current_cpu == "x86") ||
+    (use_linux_config && current_cpu == "x86")) {
   ffmpeg_c_sources += [
-    "libavcodec/aarch64/autorename_libavcodec_aarch64_vorbisdsp_init.c",
-    "libavcodec/aarch64/mpegaudiodsp_init.c",
-    "libavutil/aarch64/aes_init.c",
-    "libavutil/aarch64/autorename_libavutil_aarch64_cpu.c",
-    "libavutil/aarch64/autorename_libavutil_aarch64_float_dsp_init.c",
-    "libavutil/aarch64/tx_float_init.c",
+    "libavutil/x86/autorename_libavutil_x86_aes_init.c",
+    "libavutil/x86/autorename_libavutil_x86_fixed_dsp_init.c",
+    "libavutil/x86/autorename_libavutil_x86_float_dsp_init.c",
+    "libavutil/x86/autorename_libavutil_x86_lls_init.c",
+    "libavutil/x86/autorename_libavutil_x86_tx_float_init.c",
+    "libavutil/x86/imgutils_init.c",
   ]
-  ffmpeg_gas_sources += [
-    "libavcodec/aarch64/autorename_libavcodec_aarch64_vorbisdsp_neon.S",
-    "libavcodec/aarch64/mpegaudiodsp_neon.S",
-    "libavutil/aarch64/aes.S",
-    "libavutil/aarch64/autorename_libavutil_aarch64_float_dsp_neon.S",
-    "libavutil/aarch64/base64.S",
-    "libavutil/aarch64/cpu_sme.S",
-    "libavutil/aarch64/cpu_sve.S",
-    "libavutil/aarch64/crc.S",
-    "libavutil/aarch64/tx_float_neon.S",
+  ffmpeg_asm_sources += [
+    "libavutil/x86/autorename_libavutil_x86_aes.asm",
+    "libavutil/x86/autorename_libavutil_x86_crc.asm",
+    "libavutil/x86/cpuid.asm",
+    "libavutil/x86/fixed_dsp.asm",
+    "libavutil/x86/float_dsp.asm",
+    "libavutil/x86/imgutils.asm",
+    "libavutil/x86/lls.asm",
+    "libavutil/x86/tx_float.asm",
   ]
 }
 
@@ -545,30 +485,26 @@ if (use_linux_config && current_cpu == "arm" && ffmpeg_branding == "Chrome") {
   ]
 }
 
-if ((is_android && current_cpu == "arm") ||
-    (use_linux_config && current_cpu == "arm")) {
+if (current_cpu == "arm64" || current_cpu == "arm64e") {
   ffmpeg_c_sources += [
-    "libavcodec/arm/flacdsp_init_arm.c",
-    "libavcodec/arm/mpegaudiodsp_init_arm.c",
-    "libavcodec/arm/vorbisdsp_init_arm.c",
-    "libavutil/arm/autorename_libavutil_arm_cpu.c",
-    "libavutil/arm/float_dsp_init_arm.c",
-    "libavutil/arm/float_dsp_init_neon.c",
-    "libavutil/arm/float_dsp_init_vfp.c",
+    "libavutil/aarch64/aes_init.c",
+    "libavutil/aarch64/autorename_libavutil_aarch64_cpu.c",
+    "libavutil/aarch64/autorename_libavutil_aarch64_float_dsp_init.c",
+    "libavutil/aarch64/tx_float_init.c",
   ]
   ffmpeg_gas_sources += [
-    "libavcodec/arm/flacdsp_arm.S",
-    "libavcodec/arm/mpegaudiodsp_fixed_armv6.S",
-    "libavcodec/arm/vorbisdsp_neon.S",
-    "libavutil/arm/float_dsp_neon.S",
-    "libavutil/arm/float_dsp_vfp.S",
+    "libavutil/aarch64/aes.S",
+    "libavutil/aarch64/autorename_libavutil_aarch64_float_dsp_neon.S",
+    "libavutil/aarch64/base64.S",
+    "libavutil/aarch64/cpu_sme.S",
+    "libavutil/aarch64/cpu_sve.S",
+    "libavutil/aarch64/crc.S",
+    "libavutil/aarch64/tx_float_neon.S",
   ]
 }
 
 if (use_linux_config && current_cpu == "riscv64") {
   ffmpeg_c_sources += [
-    "libavcodec/riscv/flacdsp_init.c",
-    "libavcodec/riscv/vorbisdsp_init.c",
     "libavutil/riscv/autorename_libavutil_riscv_cpu.c",
     "libavutil/riscv/cpu_common.c",
     "libavutil/riscv/fixed_dsp_init.c",
@@ -576,11 +512,23 @@ if (use_linux_config && current_cpu == "riscv64") {
     "libavutil/riscv/lls_init.c",
   ]
   ffmpeg_gas_sources += [
-    "libavcodec/riscv/flacdsp_rvv.S",
-    "libavcodec/riscv/vorbisdsp_rvv.S",
     "libavutil/riscv/fixed_dsp_rvv.S",
     "libavutil/riscv/float_dsp_rvv.S",
     "libavutil/riscv/lls_rvv.S",
+  ]
+}
+
+if ((is_android && current_cpu == "arm") ||
+    (use_linux_config && current_cpu == "arm")) {
+  ffmpeg_c_sources += [
+    "libavutil/arm/autorename_libavutil_arm_cpu.c",
+    "libavutil/arm/float_dsp_init_arm.c",
+    "libavutil/arm/float_dsp_init_neon.c",
+    "libavutil/arm/float_dsp_init_vfp.c",
+  ]
+  ffmpeg_gas_sources += [
+    "libavutil/arm/float_dsp_neon.S",
+    "libavutil/arm/float_dsp_vfp.S",
   ]
 }
 
@@ -601,7 +549,6 @@ if (current_cpu == "x64" || (is_android && current_cpu == "x86") ||
     (use_linux_config && current_cpu == "x86")) {
   ffmpeg_c_sources += [
     "libavcodec/x86/constants.c",
-    "libavcodec/x86/mpegaudiodsp.c",
     "libavutil/x86/cpu.c",
   ]
 }
