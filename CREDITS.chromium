@@ -390,8 +390,6 @@ x86inc.asm: x86 abstraction layer
 
 ********************************************************************************
 
-libavcodec/mips/compute_antialias_fixed.h
-libavcodec/mips/compute_antialias_float.h
 libavutil/fixed_dsp.c
 libavutil/fixed_dsp.h
 libavutil/mips/libm_mips.h
