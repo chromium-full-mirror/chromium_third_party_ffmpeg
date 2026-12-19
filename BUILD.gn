@@ -4,6 +4,7 @@
 
 import("ffmpeg_generated.gni")
 import("ffmpeg_options.gni")
+import("system.gni")
 
 import("//build/buildflag_header.gni")
 import("//build/config/compiler/compiler.gni")
@@ -14,7 +15,7 @@ platform_config_root =
     "chromium/config/$ffmpeg_branding/$os_config/$ffmpeg_arch"
 
 has_nasm_deps =
-    ffmpeg_asm_sources != [] &&
+    !use_system_ffmpeg && ffmpeg_asm_sources != [] &&
     (current_cpu == "x86" || current_cpu == "x64") && os_config != "linux-noasm"
 if (has_nasm_deps) {
   import("//third_party/nasm/nasm_assemble.gni")
@@ -211,10 +212,10 @@ config("ffmpeg_small_cmodel") {
 
 buildflag_header("ffmpeg_features") {
   header = "ffmpeg_features.h"
-  flags = [ "USE_SYSTEM_FFMPEG=false" ]
+  flags = [ "USE_SYSTEM_FFMPEG=$use_system_ffmpeg" ]
 }
 
-if (os_config == "linux-noasm") {
+if (!use_system_ffmpeg && os_config == "linux-noasm") {
   # When assembly is disabled, exclude architecture-specific C init files
   # (which contain static global tables referencing assembly functions) to
   # prevent unresolved symbol lookup errors in libffmpeg.so, while preserving
@@ -248,12 +249,16 @@ if (is_component_ffmpeg) {
   # in many large global arrays (and associated code) into chrome.dll.
   link_target_type = "static_library"
 }
+
 target(link_target_type, "ffmpeg_internal") {
-  sources = ffmpeg_c_sources + ffmpeg_gas_sources + [
-              "$platform_config_root/config.h",
-              "$platform_config_root/libavutil/avconfig.h",
-            ]
-  inputs = ffmpeg_c_deps
+  visibility = [ ":ffmpeg" ]
+  if (!use_system_ffmpeg) {
+    sources = ffmpeg_c_sources + ffmpeg_gas_sources + [
+                "$platform_config_root/config.h",
+                "$platform_config_root/libavutil/avconfig.h",
+              ]
+    inputs = ffmpeg_c_deps
+  }
   include_dirs = [
     platform_config_root,
     ".",
@@ -460,7 +465,40 @@ target(link_target_type, "ffmpeg_internal") {
   }
 }
 
-if (is_component_ffmpeg) {
+if (use_system_ffmpeg) {
+  import("//build/config/linux/pkg_config.gni")
+  import("//build/shim_headers.gni")
+
+  assert(is_linux || is_chromeos)
+
+  pkg_config("system_ffmpeg") {
+    packages = [
+      "libavcodec",
+      "libavformat",
+      "libavutil",
+    ]
+  }
+
+  shim_headers("ffmpeg_shim") {
+    root_path = "."
+    headers = [
+      "libavcodec/avcodec.h",
+      "libavcodec/packet.h",
+      "libavformat/avformat.h",
+      "libavutil/avutil.h",
+      "libavutil/imgutils.h",
+      "libavutil/rational.h",
+    ]
+  }
+
+  group("ffmpeg") {
+    public_deps = [
+      ":ffmpeg_features",
+      ":ffmpeg_shim",
+    ]
+    public_configs = [ ":system_ffmpeg" ]
+  }
+} else if (is_component_ffmpeg) {
   shared_library("ffmpeg") {
     if (is_android) {
       configs -= [ "//build/config/android:hide_all_but_jni_onload" ]
