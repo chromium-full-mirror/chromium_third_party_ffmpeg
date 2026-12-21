@@ -72,6 +72,10 @@ flac_header (AVFormatContext * s, int idx)
         if (!samplerate)
             return AVERROR_INVALIDDATA;
 
+        st->codecpar->sample_rate = samplerate;
+        av_channel_layout_uninit(&st->codecpar->ch_layout);
+        st->codecpar->ch_layout.order       = AV_CHANNEL_ORDER_UNSPEC;
+        st->codecpar->ch_layout.nb_channels = ((st->codecpar->extradata[12] >> 1) & 0x7) + 1;
         avpriv_set_pts_info(st, 64, 1, samplerate);
     } else if (mdt == FLAC_METADATA_TYPE_VORBIS_COMMENT) {
         ff_vorbis_stream_comment(s, st, os->buf + os->pstart + 4, os->psize - 4);
